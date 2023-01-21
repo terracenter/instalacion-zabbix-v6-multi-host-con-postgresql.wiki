@@ -1,4 +1,3 @@
-# PostgreSQL 14
 1. Instalación del PostgreSQL desde los repositorios
    1. Instalar herramientas (paquete requeridos)
    ```bash
