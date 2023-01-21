@@ -38,26 +38,34 @@ sudo su -c "createuser -s $USER" postgres
 sudo su -c "createuser  -d -P -R -S zabbix_user" postgres
 clave: 			AlgunaClaveFuerteParaElUsuarioZabboix
 ```
-### Partición (o Disco) para los datos del Zabbix en PostgreSQL
-
-
+### Partición (o Disco) para los datos (tablespaces) del Zabbix en PostgreSQL
+#### Verificar el disco o partición
+```bash
 sudo lsblk
+```
+**sdb              8:16   0  400G  0 disk**
 
-sdb              8:16   0  400G  0 disk
-
-
+#### Partición LVM
+##### Paquete requerido
+```bash
 sudo apt install parted
+```
+#### Creación de la partición de datos
+```bash
 sudo parted -s /dev/sdb mklabel gpt
 sudo parted -s /dev/sdb unit mib mkpart primary 1 100%
 sudo parted -s /dev/sdb set 1 lvm on
 sudo pvcreate /dev/sdb1
 sudo vgcreate vg_zb_00 /dev/sdb1
+```
 
-
+#### Crear el disco lvm para tablespace de datos para el Zabbix en postgresql
+```bash
 sudo lvcreate -L+200G -n zb_data vg_zabbix_0
 sudo mkfs.ext4 -E stride=32 -m 0 -O extents,uninit_bg,dir_index,filetype,has_journal,sparse_super /dev/vg_zb_00/zb_data
 sudo tune2fs -o journal_data_writeback /dev/vg_zb_00/zb_data
 sudo e2fsck -f /dev/vg_zb_00/zb_data 
+```
 
 sudo mkdir -p /srv/data_psql_zabbix
 
